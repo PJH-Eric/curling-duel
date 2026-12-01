@@ -45,7 +45,9 @@ function canConnect(backend: Backend): Promise<boolean> {
       socket.close()
       resolve(ok)
     }
-    const timeout = window.setTimeout(() => finish(false), 4500)
+    // Render can hold a WebSocket handshake while a free instance starts.
+    const waitMs = new URL(backend.origin).hostname.endsWith('.onrender.com') ? 60_000 : 4_500
+    const timeout = window.setTimeout(() => finish(false), waitMs)
     socket.onopen = () => finish(true)
     socket.onerror = socket.onclose = () => finish(false)
   }).catch(() => false)

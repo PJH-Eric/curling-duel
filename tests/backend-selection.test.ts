@@ -14,6 +14,24 @@ describe('線上對戰後端選擇', () => {
     expect(backend).toMatchObject({ origin: PRIMARY, roomRouting: false, fallback: { origin: BACKUP } })
   })
 
+  it('Render 冷啟動超過舊逾時時仍優先使用主服務', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('window', globalThis)
+    vi.stubGlobal('WebSocket', class {
+      onopen: (() => void) | null = null
+      constructor() { setTimeout(() => this.onopen?.(), 20_000) }
+      close() {}
+    })
+    try {
+      const selected = selectBackend(PRIMARY, site)
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect((await selected).origin).toBe(PRIMARY)
+    } finally {
+      vi.unstubAllGlobals()
+      vi.useRealTimers()
+    }
+  })
+
   it('主服務連線失敗後，使用備援 Worker 建房與連房', async () => {
     const probe = vi.fn(async () => false)
     const backend = await selectBackend(PRIMARY, site, probe)
