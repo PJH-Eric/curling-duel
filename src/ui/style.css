@@ -635,3 +635,25 @@ body .lc-root {
   .controls .gauge-knob { height: 32px; top: -6px; }
   .controls .ctl-row .btn { min-height: 44px; }
 }
+
+/* ───── 短橫屏（手機橫向）：力道條與旋轉／自動力道鍵合併成同一條底列，
+   瞄準時出發點與方向線不再被力道條遮住；階段列貼在出手鍵正上方，與右上小地圖分開 ───── */
+@media (orientation: landscape) and (max-height: 520px) {
+  .controls .ctl-left { display: flex; flex-direction: row; align-items: center; gap: 6px; max-width: none; }
+  .controls { grid-template-rows: auto; }
+  .controls > .ctl-left { grid-column: 1; grid-row: 1; align-self: end; }
+  .controls .ctl-row { order: -1; flex: none; flex-wrap: nowrap; gap: 4px; }
+  .controls .gauge { flex: 1 1 auto; min-width: 0; }
+  .controls .gauge-tag { padding: 0 16px 0 10px; font-size: 13px; }
+  .controls .ctl-row .btn:not(.spin-btn) { flex: 0 0 46px; min-width: 46px; padding: 0; }
+  .controls .ctl-row .btn:not(.spin-btn) .btn-icon { display: block; width: 20px; height: 20px; }
+  .controls .ctl-row .btn:not(.spin-btn) .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .controls:not(.live) .phase-bar { bottom: calc(100% + 6px); }
+}
+
+/* ───── 窄螢幕線上頁：頂欄只留標題與按鈕，延遲數值改放在內容最上方的連線資訊 ───── */
+.net-info { display: none; justify-content: flex-end; }
+@media (max-width: 400px) {
+  .topbar > .ping { display: none; }
+  .net-info { display: flex; }
+}

@@ -60,7 +60,7 @@ export function lobbyScreen(nav: MenuNav, net: NetClient, onNick: (n: string) =>
   const codeField = TextField({ label: t('online.joinCode'), maxLength: 5, onInput: (v) => { code = v.toUpperCase() }, onEnter: () => actions.join(code) })
   const list = h('div', { class: 'lobby-rooms' }, roomList(rooms, actions.join, roomsLoaded && !connecting && !failed))
   const status = connecting ? h('div', { class: 'loading', style: { position: 'static', background: 'none' } }, h('div', {}, h('div', { class: 'spinner' }), h('div', { text: t('online.waking') }))) : failed ? h('div', { class: 'card', style: { clipPath: 'none' } }, h('b', { text: t('online.failed') }), Button({ label: t('common.retry'), onClick: () => actions.refresh() })) : null
-  const body = h('div', { class: 'stack' }, status,
+  const body = h('div', { class: 'stack' }, h('div', { class: 'net-info' }, pingTag(net)), status,
     h('div', { class: 'grid grid-2' },
       h('div', { class: 'card', style: { clipPath: 'none' } }, nameField.el, Button({ label: t('online.createRoom'), icon: 'plus', variant: 'primary', size: 'lg', disabled: connecting || failed, onClick: () => { useName(); actions.create(defaultRoomConfig()) } })),
       h('div', { class: 'card', style: { clipPath: 'none' } }, codeField.el, h('div', { class: 'muted', text: t('online.codeHint') }), Button({ label: t('online.join'), icon: 'users', disabled: connecting || failed, onClick: () => { useName(); actions.join(code) } }))),
@@ -159,6 +159,7 @@ export function roomScreen(nav: MenuNav, c: RoomCtx): HTMLElement {
   void icon
   return shellFooter(bar(nav, 'online.title', c.leave, pingTag(net)), h('div', { class: 'row room-foot', style: { flex: '1' } }, Button({ label: t('chat.title'), icon: 'chat', variant: 'secondary', class: 'room-chat-jump', onClick: () => document.getElementById('room-chat')?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }), startBtn),
     h('div', { class: 'stack' },
+      h('div', { class: 'net-info' }, pingTag(net)),
       h('h2', { text: t('room.title', { code: room.code }) }),
       // 寬螢幕：左欄＝座位（上）＋聊天室（左下角），右欄＝房間設定＋邀請連結；窄螢幕依序：座位 → 設定 → 聊天室（最底），頁尾左下有「聊天」捷徑
       h('div', { class: 'room-cols' },
