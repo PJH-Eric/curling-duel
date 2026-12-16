@@ -599,3 +599,32 @@ body .lc-root {
   }
   .home-support > [aria-hidden="true"] { font-size: 1rem; }
 }
+
+/* ───── 統一動作區：瞄準 → 投壺 → 刷冰共用右下角同一個動作鈕位置，上方用文字＋圖示標示目前階段 ───── */
+.controls { --act-w: 160px; --act-h: 64px; --sweep-w: 200px; --sweep-h: 96px; --act-r: calc(var(--safe-r) + 12px); --act-b: calc(var(--safe-b) + 10px); padding-right: calc(var(--act-r) + var(--act-w) + 12px); }
+.controls .ctl-right { position: absolute; grid-column: auto; grid-row: auto; justify-self: auto; right: var(--act-r); bottom: var(--act-b); margin: 0; width: var(--act-w); height: var(--act-h); display: block; }
+.controls.live .ctl-right { width: var(--sweep-w); height: var(--sweep-h); }
+.controls .ctl-right .throw-btn, .controls .ctl-right .sweep-btn { position: absolute; right: 0; bottom: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; flex: none; }
+.controls .ctl-right .sweep-ghost { display: none !important; }
+.sweep-btn.arming { opacity: .55; }
+.phase-bar { position: absolute; right: 0; bottom: calc(100% + 6px); display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.step-chip { display: flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px 0 7px; font-size: 12px; font-weight: 800; white-space: nowrap; color: #b4c2e6; background: rgba(18, 28, 56, .84); border: 1px solid rgba(159, 176, 216, .45); }
+.step-chip .step-chip-ico { width: 14px; height: 14px; flex: none; }
+.step-chip.on { color: #1c2540; background: #ff9d3a; border-color: #fff; }
+.step-chip.next { color: #fff; border-color: #ff9d3a; }
+.step-chip.done { color: #8fe0a8; }
+@media (max-width: 620px) {
+  .controls { --act-w: 128px; --act-h: 56px; --sweep-w: 184px; --sweep-h: 76px; --act-b: calc(var(--safe-b) + 8px); padding-right: var(--act-r); grid-template-columns: minmax(0, 1fr) var(--act-w); grid-template-rows: auto 56px; }
+  .ctl-row { align-self: center; }
+  .controls:not(.live) .phase-bar { bottom: calc(100% + 54px); }
+  .controls .ctl-right .throw-btn { font-size: 20px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .controls { --act-w: 148px; --act-h: 56px; --sweep-w: 188px; --sweep-h: 72px; --act-b: calc(var(--safe-b) + 6px); }
+  .controls .ctl-right .throw-btn, .controls .ctl-right .sweep-btn { font-size: 20px; }
+  /* 常用觸控區至少 44×44：力道條與下方按鈕列在矮螢幕也維持 44px 高 */
+  .controls .gauge { height: 44px; }
+  .controls .gauge-tag { height: 28px; }
+  .controls .gauge-knob { height: 32px; top: -6px; }
+  .controls .ctl-row .btn { min-height: 44px; }
+}

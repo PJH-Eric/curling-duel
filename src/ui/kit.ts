@@ -15,7 +15,7 @@ export interface ButtonOpts {
   title?: string
   class?: string
   /** 長按連點用：true 時 pointerdown 就觸發 */
-  onPress?: () => void
+  onPress?: (e: Event) => void
 }
 
 export function Button(o: ButtonOpts): HTMLButtonElement {
@@ -30,12 +30,12 @@ export function Button(o: ButtonOpts): HTMLButtonElement {
   if (o.onPress) {
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault()
-      o.onPress!()
+      o.onPress!(e)
     })
     b.addEventListener('keydown', (e) => {
       if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
         e.preventDefault()
-        o.onPress!()
+        o.onPress!(e)
       }
     })
   }

@@ -25,6 +25,8 @@ export interface GameScreenOpts {
   onNextMission?: () => void
 }
 
+/** 出手後多久內不接受刷冰按下，避免投壺那根手指的連點或殘留觸控被當成刷冰 */
+const SWEEP_ARM_MS = 350
 const MINI_Y0 = 9.4
 const MINI_W = 300
 
@@ -102,11 +104,31 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
   const ccwBtn = Button({ icon: 'ccw', label: t('game.ccw'), title: t('game.ccw'), class: 'spin-btn', onClick: () => setSpin(-1) })
   const autoBtn = Button({ icon: 'target', label: t('game.autoPower'), onClick: () => { autoPower = !autoPower; autoBtn.classList.toggle('on', autoPower); refreshAim() }, class: 'on' })
   const throwBtn = Button({ label: t('game.throw'), variant: 'primary', size: 'lg', class: 'throw-btn', onClick: () => launch() })
-  const sweepBtn = Button({ icon: 'broom', label: t('game.sweep'), variant: 'success', size: 'lg', class: 'sweep-btn', onPress: () => { sweepTap(); startHold() } })
+  const sweepBtn = Button({ icon: 'broom', label: t('game.sweep'), variant: 'success', size: 'lg', class: 'sweep-btn', onPress: (e) => { if (!sweepArmed(e)) return; sweepTap(); startHold() } })
   const sweepGhost = Button({ icon: 'broom', label: t('game.sweep'), variant: 'secondary', size: 'md', class: 'sweep-ghost', disabled: true, title: t('game.sweepGhost') })
   const ctlLeft = h('div', { class: 'ctl-left' }, gauge.el, h('div', { class: 'ctl-row' }, cwBtn, ccwBtn, autoBtn))
   const ctlRight = h('div', { class: 'ctl-right' }, throwBtn, sweepGhost, sweepBtn)
+  /* 目前動作提示：瞄準 → 投壺 → 刷冰，跟底部右側同一個動作鈕位置對應 */
+  const stepEls = ([['target', 'game.stepAim'], ['play', 'game.stepThrow'], ['broom', 'game.stepSweep']] as const).map(([ic, key]) => h('li', { class: 'step-chip' }, icon(ic, 'icon step-chip-ico'), h('span', { text: t(key) })))
+  const phaseBar = h('ol', { class: 'phase-bar', attrs: { 'aria-label': t('game.phase') } }, ...stepEls)
+  const phaseNow = h('span', { class: 'sr-only', attrs: { 'aria-live': 'polite' } })
+  function setStep(step: 'aim' | 'live' | null): void {
+    phaseBar.style.display = step ? '' : 'none'
+    controls.classList.toggle('live', step === 'live')
+    stepEls.forEach((el, i) => {
+      el.classList.toggle('on', step === 'aim' ? i === 0 : step === 'live' ? i === 2 : false)
+      el.classList.toggle('next', step === 'aim' && i === 1)
+      el.classList.toggle('done', step === 'live' && i < 2)
+    })
+    phaseNow.textContent = step ? t('game.stepNow', { step: t(step === 'aim' ? 'game.stepAim' : 'game.stepSweep') }) : ''
+  }
+  let sweepArmAt = 0
+  function sweepArmed(e?: Event): boolean {
+    return !e || e.timeStamp >= sweepArmAt
+  }
+  ctlRight.prepend(phaseBar, phaseNow)
   const controls = h('div', { class: 'controls' }, ctlLeft, ctlRight)
+  setStep(null)
 
   const hud = h('div', { class: 'hud-layer' }, tl, tc, tr, minimap, judge, controls)
   const stage = h('div', { class: 'stage' }, canvas, hud)
@@ -378,6 +400,7 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
     arena.setHeldStone(turn.stoneId)
     arena.syncStones(g.stones, 0)
     controls.style.display = 'none'
+    setStep(null)
     hint.style.display = 'none'
     judge.style.display = 'none'
     arena.setAim(null)
@@ -386,6 +409,7 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
       phase = 'aim'
       controls.prepend(ctlLeft)
       controls.style.display = ''
+      setStep('aim')
       sweepBtn.style.display = 'none'
       sweepGhost.style.display = ''
       throwBtn.style.display = ''
@@ -426,6 +450,10 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
     simLive = true
     startSimView(turn.team)
     controls.style.display = ''
+    setStep('live')
+    sweepArmAt = performance.now() + SWEEP_ARM_MS
+    sweepBtn.classList.add('arming')
+    window.setTimeout(() => sweepBtn.classList.remove('arming'), SWEEP_ARM_MS)
     // Remove aiming controls during sliding so mobile browsers cannot retain painted fragments.
     ctlLeft.remove()
     throwBtn.style.display = 'none'
@@ -489,6 +517,7 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
     arena.setAimEnabled(false)
     arena.setAim(null)
     arena.setHeldStone(null)
+    setStep(null)
     sim = new SlideSim(rec.before, rec.stoneId, rec.spec, simOptsOf(g))
     sim.setTaps(rec.taps)
     simRec = rec
@@ -513,6 +542,7 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
     arena.setSweeping(false)
     arena.setActiveStone(null)
     controls.style.display = 'none'
+    setStep(null)
     hint.style.display = 'none'
     if (rec.fgzViolation) {
       showJudge(t('game.fgz', { team: teamName(rec.team) }), 'ok')
@@ -586,6 +616,7 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
     timerOn = false
     trackGameEnd(g.kind === 'mission' ? 'complete' : g.winner === 0 ? 'win' : g.winner === -1 ? 'draw' : 'lose')
     controls.style.display = 'none'
+    setStep(null)
     hint.style.display = 'none'
     renderScore()
     renderTurn(null)
@@ -750,6 +781,7 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
       else return
       e.preventDefault()
     } else if (phase === 'live' && (e.key === ' ' || e.key === 'Enter')) {
+      if (!sweepArmed(e) || (e.key === 'Enter' && e.repeat)) { e.preventDefault(); return }
       sweepTap()
       e.preventDefault()
     }
