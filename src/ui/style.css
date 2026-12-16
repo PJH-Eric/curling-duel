@@ -374,7 +374,7 @@ button.card:hover { border-color: var(--focus); }
 /* ───── 第 N 輪美化：頂欄不換行、平板直向首頁放大 ───── */
 .ping { white-space: nowrap; flex: none; }
 .topbar h1, .topbar .title, .topbar .brand { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 480px) { .ping span:last-child { display: none; } .ping { padding: 6px; } }
+@media (max-width: 480px) { .ping { padding: 4px 8px; gap: 4px; font-size: 11px; } }
 @media (min-width: 621px) and (max-width: 900px) and (orientation: portrait) {
   .hero { gap: 36px; padding-top: 28px; }
   .hero-copy { align-items: center; text-align: center; }

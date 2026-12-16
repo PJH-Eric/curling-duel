@@ -177,6 +177,8 @@ export const zh = {
   'online.join': '加入',
   'online.rooms': '公開房間',
   'online.noRooms': '目前沒有公開房間，建立一間吧！',
+  'online.roomsLoading': '正在載入公開房間…',
+  'online.codeHint': '房號是 5 碼英文字母與數字，不分大小寫，向開房的朋友索取。',
   'online.refresh': '重新整理',
   'online.quick': '快速加入',
   'online.invited': '你被邀請加入房間 {code}',

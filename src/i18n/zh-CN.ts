@@ -179,6 +179,8 @@ export const zhCN: Dict = {
   'online.join': '加入',
   'online.rooms': '公开房间',
   'online.noRooms': '目前没有公开房间，创建一间吧！',
+  'online.roomsLoading': '正在载入公开房间…',
+  'online.codeHint': '房号是 5 码英文字母与数字，不分大小写，向开房的朋友索取。',
   'online.refresh': '刷新',
   'online.quick': '快速加入',
   'online.invited': '你被邀请加入房间 {code}',

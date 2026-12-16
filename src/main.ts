@@ -79,6 +79,7 @@ const net = new NetClient()
 type You = { pid: string; role: 'player' | 'spectator'; team: number; player: number }
 let mode: 'menu' | 'lobby' | 'invite' | 'room' | 'game' = 'menu'
 let rooms: RoomListItem[] = []
+let roomsLoaded = false
 let curRoom: { room: RoomPub; you: You } | null = null
 let pendingRoom: 'create' | 'join' | null = null
 let pendingVia = 'lobby'
@@ -104,6 +105,7 @@ async function enterLobby(): Promise<void> {
   if (!serverHttpUrl()) return void toast(t('online.noServer'), 'warn')
   mode = 'lobby'
   lobbyState = { connecting: true, failed: false }
+  roomsLoaded = false
   renderLobby()
   const ok = await net.connect(nick())
   if (mode !== 'lobby') return
@@ -144,7 +146,7 @@ function renderLobby(): void {
     join: lobbyJoin,
     refresh: () => void enterLobby(),
     back: () => { pendingRoom = null; net.close(); mode = 'menu'; nav.home() },
-  }, rooms, lobbyState.connecting, lobbyState.failed))
+  }, rooms, lobbyState.connecting, lobbyState.failed, roomsLoaded))
 }
 
 function renderRoom(): void {
@@ -181,10 +183,11 @@ net.on((m: ServerMsg) => {
   switch (m.t) {
     case 'rooms': {
       rooms = m.rooms
+      roomsLoaded = true
       if (mode !== 'lobby') break
       /* 伺服器主動推的新列表：只換房間列表那一塊，不重畫整頁（輸入到一半的暱稱、房號不會不見） */
       const box = document.querySelector('.lobby-rooms')
-      if (box && !lobbyState.connecting) box.replaceChildren(roomList(rooms, lobbyJoin))
+      if (box && !lobbyState.connecting) box.replaceChildren(roomList(rooms, lobbyJoin, true))
       else renderLobby()
       break
     }

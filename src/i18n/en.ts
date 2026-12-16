@@ -179,6 +179,8 @@ export const en: Dict = {
   'online.join': 'Join',
   'online.rooms': 'Public rooms',
   'online.noRooms': 'No public rooms right now. Create one!',
+  'online.roomsLoading': 'Loading public rooms…',
+  'online.codeHint': 'A room code is 5 letters or digits, not case-sensitive. Ask the friend who opened the room.',
   'online.refresh': 'Refresh',
   'online.quick': 'Quick join',
   'online.invited': 'You are invited to room {code}',
