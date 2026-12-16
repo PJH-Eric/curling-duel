@@ -276,18 +276,25 @@ export class Arena {
     this.aimStop = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.28, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }))
     this.aimStop.rotation.x = -Math.PI / 2
     /* 落點旁的小弧線：弧尾箭頭指出旋轉方向（順時針／逆時針），與旋轉鍵的選取狀態同向 */
-    const curlMat = new THREE.MeshBasicMaterial({ color: 0xffd36b, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthTest: false })
-    const arcStart = Math.PI * 0.15, arcLen = Math.PI * 1.15, arcR = 0.9
-    const arc = new THREE.Mesh(new THREE.RingGeometry(arcR - 0.07, arcR + 0.07, 28, 1, arcStart, arcLen), curlMat)
+    const curlEdge = new THREE.MeshBasicMaterial({ color: 0x1b2a4a, side: THREE.DoubleSide, transparent: true, opacity: 0.9, depthTest: false })
+    const curlMat = new THREE.MeshBasicMaterial({ color: 0xff8a1f, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthTest: false })
+    const arcStart = Math.PI * 0.15, arcLen = Math.PI * 1.15, arcR = 1.5
+    const arc = new THREE.Mesh(new THREE.RingGeometry(arcR - 0.13, arcR + 0.13, 28, 1, arcStart, arcLen), curlMat)
     const tipA = arcStart + arcLen
-    const head = new THREE.Mesh(new THREE.CircleGeometry(0.27, 3), curlMat)
+    const head = new THREE.Mesh(new THREE.CircleGeometry(0.5, 3), curlMat)
     head.position.set(Math.cos(tipA) * arcR, Math.sin(tipA) * arcR, 0)
     head.rotation.z = tipA + Math.PI / 2
-    arc.renderOrder = head.renderOrder = 5
+    arc.renderOrder = head.renderOrder = 6
+    /* 深色描邊：在白冰面與藍圈上都看得清楚 */
+    const arcEdge = new THREE.Mesh(new THREE.RingGeometry(arcR - 0.22, arcR + 0.22, 28, 1, arcStart - 0.06, arcLen + 0.06), curlEdge)
+    const headEdge = new THREE.Mesh(new THREE.CircleGeometry(0.72, 3), curlEdge)
+    headEdge.position.copy(head.position)
+    headEdge.rotation.z = head.rotation.z
+    arcEdge.renderOrder = headEdge.renderOrder = 5
     this.aimCurlInner = new THREE.Group()
-    this.aimCurlInner.add(arc, head)
+    this.aimCurlInner.add(arcEdge, headEdge, arc, head)
     this.aimCurl = new THREE.Group()
-    this.aimCurl.rotation.x = -Math.PI / 2
+    this.aimCurl.rotation.x = -Math.PI / 5 /* 往鏡頭立起來，遠景才不會被透視壓扁 */
     this.aimCurl.add(this.aimCurlInner)
     this.aimGroup.add(this.aimDots, this.aimRing, this.aimStop, this.aimCurl)
     this.aimGroup.visible = false
