@@ -21,6 +21,7 @@ export interface AimView {
   ring: { x: number; y: number }
   path: { x: number; y: number }[]
   stop: { x: number; y: number }
+  spin?: 1 | -1
 }
 
 export type PlanePhase = 'down' | 'move' | 'up'
@@ -77,6 +78,8 @@ export class Arena {
   private aimDots!: THREE.InstancedMesh
   private aimRing!: THREE.Mesh
   private aimStop!: THREE.Mesh
+  private aimCurl!: THREE.Group
+  private aimCurlInner!: THREE.Group
   private aimGhost: CatStoneParts | null = null
   private trailT = 0
   private raycaster = new THREE.Raycaster()
@@ -272,7 +275,21 @@ export class Arena {
     this.aimRing.rotation.x = -Math.PI / 2
     this.aimStop = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.28, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }))
     this.aimStop.rotation.x = -Math.PI / 2
-    this.aimGroup.add(this.aimDots, this.aimRing, this.aimStop)
+    /* 落點旁的小弧線：弧尾箭頭指出旋轉方向（順時針／逆時針），與旋轉鍵的選取狀態同向 */
+    const curlMat = new THREE.MeshBasicMaterial({ color: 0xffd36b, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthTest: false })
+    const arcStart = Math.PI * 0.15, arcLen = Math.PI * 1.15, arcR = 0.9
+    const arc = new THREE.Mesh(new THREE.RingGeometry(arcR - 0.07, arcR + 0.07, 28, 1, arcStart, arcLen), curlMat)
+    const tipA = arcStart + arcLen
+    const head = new THREE.Mesh(new THREE.CircleGeometry(0.27, 3), curlMat)
+    head.position.set(Math.cos(tipA) * arcR, Math.sin(tipA) * arcR, 0)
+    head.rotation.z = tipA + Math.PI / 2
+    arc.renderOrder = head.renderOrder = 5
+    this.aimCurlInner = new THREE.Group()
+    this.aimCurlInner.add(arc, head)
+    this.aimCurl = new THREE.Group()
+    this.aimCurl.rotation.x = -Math.PI / 2
+    this.aimCurl.add(this.aimCurlInner)
+    this.aimGroup.add(this.aimDots, this.aimRing, this.aimStop, this.aimCurl)
     this.aimGroup.visible = false
     this.aimGhost = makeCatStone(this.teamColors[0], this.cat)
     this.aimGhost.group.traverse((o) => {
@@ -381,6 +398,9 @@ export class Arena {
     if (!view) return
     this.aimRing.position.set(view.ring.x, 0.03, w(view.ring.y))
     this.aimStop.position.set(view.stop.x, 0.03, w(view.stop.y))
+    this.aimCurl.visible = view.spin !== undefined
+    this.aimCurl.position.set(view.stop.x, 0.06, w(view.stop.y))
+    this.aimCurlInner.scale.x = view.spin === 1 ? -1 : 1
     this.aimGhost!.group.position.set(view.stop.x, 0, w(view.stop.y))
     if (color) this.aimGhost!.teamMats.forEach((m) => m.color.set(color))
     const m = new THREE.Matrix4()

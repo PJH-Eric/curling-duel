@@ -23,4 +23,14 @@ describe('對局底部動作區', () => {
       for (const d of [zh, zhCN, en] as Record<string, string>[]) expect(d[k]).toBeTruthy()
     }
   })
+  it('力道百分比浮在滑塊上方，選定的旋轉方向有亮框與箭頭徽章，並同步 aria-pressed', () => {
+    const kit = readFileSync(new URL('../src/ui/kit.ts', import.meta.url), 'utf8')
+    expect(kit).toMatch(/out\.style\.left = `clamp\(/)
+    expect(css).toMatch(/\.gauge-val \{ position: absolute; top: -\d+px; transform: translateX\(-50%\)/)
+    expect(css).toMatch(/\.spin-btn\.on \{[^}]*box-shadow: inset 0 0 0 3px/)
+    expect(css).toMatch(/\.spin-btn\.spin-cw\.on::after \{ content: '\\21BB'/)
+    expect(css).toMatch(/\.spin-btn\.spin-ccw\.on::after \{ content: '\\21BA'/)
+    expect(game).toMatch(/setAttribute\('aria-pressed', String\(spec\.spin === 1\)\)/)
+    expect(game).toMatch(/arena\.setAim\(\{ ring, path: pr\.path, stop: pr\.stop, spin: spec\.spin \}/)
+  })
 })

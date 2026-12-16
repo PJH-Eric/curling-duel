@@ -100,8 +100,8 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
   const judge = h('div', { class: 'judge', style: { display: 'none' } })
 
   const gauge = PowerGauge({ label: t('game.power'), value: spec.power, marker: 0.5, onChange: (v) => { autoPower = false; autoBtn.classList.remove('on'); setPower(v) } })
-  const cwBtn = Button({ icon: 'cw', label: t('game.cw'), title: t('game.cw'), class: 'spin-btn', onClick: () => setSpin(1) })
-  const ccwBtn = Button({ icon: 'ccw', label: t('game.ccw'), title: t('game.ccw'), class: 'spin-btn', onClick: () => setSpin(-1) })
+  const cwBtn = Button({ icon: 'cw', label: t('game.cw'), title: t('game.cw'), class: 'spin-btn spin-cw', onClick: () => setSpin(1) })
+  const ccwBtn = Button({ icon: 'ccw', label: t('game.ccw'), title: t('game.ccw'), class: 'spin-btn spin-ccw', onClick: () => setSpin(-1) })
   const autoBtn = Button({ icon: 'target', label: t('game.autoPower'), onClick: () => { autoPower = !autoPower; autoBtn.classList.toggle('on', autoPower); refreshAim() }, class: 'on' })
   const throwBtn = Button({ label: t('game.throw'), variant: 'primary', size: 'lg', class: 'throw-btn', onClick: () => launch() })
   const sweepBtn = Button({ icon: 'broom', label: t('game.sweep'), variant: 'success', size: 'lg', class: 'sweep-btn', onPress: (e) => { if (!sweepArmed(e)) return; sweepTap(); startHold() } })
@@ -346,10 +346,15 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
     gauge.set(spec.power)
     refreshAim(false)
   }
+  function paintSpin(): void {
+    cwBtn.classList.toggle('on', spec.spin === 1)
+    ccwBtn.classList.toggle('on', spec.spin === -1)
+    cwBtn.setAttribute('aria-pressed', String(spec.spin === 1))
+    ccwBtn.setAttribute('aria-pressed', String(spec.spin === -1))
+  }
   function setSpin(s: Spin): void {
     spec.spin = s
-    cwBtn.classList.toggle('on', s === 1)
-    ccwBtn.classList.toggle('on', s === -1)
+    paintSpin()
     refreshAim()
     audio.play('click')
   }
@@ -366,7 +371,7 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
     const pr = predictPath(spec, 5)
     aimPred = pr
     const my = turnOf(g)?.team ?? 0
-    arena.setAim({ ring, path: pr.path, stop: pr.stop }, colors[my])
+    arena.setAim({ ring, path: pr.path, stop: pr.stop, spin: spec.spin }, colors[my])
     const marker = solvePowerForY(SHEET.teeY, spec.angle, spec.spin)
     const el = gauge.el.querySelector<HTMLElement>('.gauge-marker')
     if (el) el.style.left = `${clamp(marker, 0, 1) * 100}%`
@@ -421,8 +426,7 @@ export function mountGame(root: HTMLElement, o: GameScreenOpts): () => void {
       spec.angle = Math.atan2(ring.x, ring.y)
       autoPower = true
       autoBtn.classList.add('on')
-      cwBtn.classList.toggle('on', spec.spin === 1)
-      ccwBtn.classList.toggle('on', spec.spin === -1)
+      paintSpin()
       refreshAim()
       const total = timerSecOf(g)
       timeLeft = total

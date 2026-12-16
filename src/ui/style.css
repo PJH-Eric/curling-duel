@@ -198,7 +198,8 @@ button.card:hover { border-color: var(--focus); }
 .gauge-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #2457d6, #3a8cff 45%, #ff9d3a 60%, #ffd23a); }
 .gauge-knob { position: absolute; top: -9px; width: 6px; height: 40px; background: #fff; transform: translateX(-50%); box-shadow: 0 0 0 2px #1c2540; }
 .gauge-marker { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 3px dashed #fff; opacity: .85; }
-.gauge-val { position: absolute; right: 8px; top: -22px; font-size: 13px; font-weight: 800; background: #1c2540; padding: 0 8px; }
+.gauge-val { position: absolute; top: -31px; transform: translateX(-50%); min-width: 44px; text-align: center; font-size: 14px; line-height: 20px; font-weight: 900; font-variant-numeric: tabular-nums; background: #1c2540; border: 2px solid #fff; padding: 0 6px; pointer-events: none; white-space: nowrap; z-index: 3; }
+.gauge-val::after { content: ''; position: absolute; left: 50%; bottom: -7px; margin-left: -5px; border: 5px solid transparent; border-top-color: #fff; border-bottom: 0; }
 .ctl-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .ctl-right { margin-left: auto; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 .throw-btn { min-width: 150px; min-height: 64px; font-size: 24px; }
@@ -348,7 +349,7 @@ button.card:hover { border-color: var(--focus); }
   .gauge-tag { padding: 0 16px 0 10px; font-size: 13px; }
   .gauge-bar { height: 20px; }
   .gauge-knob { height: 30px; top: -6px; }
-  .gauge-val { top: -18px; font-size: 11px; }
+  .gauge-val { top: -25px; font-size: 12px; line-height: 17px; min-width: 40px; }
   .ctl-row { flex-wrap: nowrap; gap: 4px; }
   .ctl-row .btn { min-height: 34px; padding: 0 8px; font-size: 12px; white-space: nowrap; flex: 1; }
   .ctl-row .btn .btn-icon { width: 15px; height: 15px; }
@@ -425,7 +426,7 @@ button.card:hover { border-color: var(--focus); }
   .gauge-tag { height: 28px; padding: 0 16px 0 10px; font-size: 13px; }
   .gauge-bar { height: 20px; }
   .gauge-knob { height: 32px; top: -9px; }
-  .gauge-val { position: static; flex: none; margin-left: 6px; padding: 0 4px; font-size: 12px; }
+  .gauge-val { top: -26px; }
   .ctl-row { grid-column: 1; grid-row: 2; gap: 4px; }
   .ctl-row .btn.spin-btn { flex: 0 0 44px; min-height: 44px; }
   .ctl-row .btn.spin-btn .btn-label { display: none; }
@@ -606,6 +607,12 @@ body .lc-root {
 .controls.live .ctl-right { width: var(--sweep-w); height: var(--sweep-h); }
 .controls .ctl-right .throw-btn, .controls .ctl-right .sweep-btn { position: absolute; right: 0; bottom: 0; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; flex: none; }
 .controls .ctl-right .sweep-ghost { display: none !important; }
+/* 旋轉方向：選定的鍵用亮框加方向箭頭徽章雙重標示，未選的淡化 */
+.spin-btn { position: relative; opacity: .72; }
+.spin-btn.on { opacity: 1; box-shadow: inset 0 0 0 3px #ffd23a; background: linear-gradient(180deg, #ff9d3a, #e8731a); color: #fff; }
+.spin-btn.on::after { position: absolute; right: 4px; top: 4px; min-width: 18px; height: 18px; padding: 0 2px; display: grid; place-items: center; border-radius: 9px; background: #ffd23a; color: #1c2540; font-size: 15px; font-weight: 900; line-height: 1; }
+.spin-btn.spin-cw.on::after { content: '\21BB'; }
+.spin-btn.spin-ccw.on::after { content: '\21BA'; }
 .sweep-btn.arming { opacity: .55; }
 .phase-bar { position: absolute; right: 0; bottom: calc(100% + 6px); display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 .step-chip { display: flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px 0 7px; font-size: 12px; font-weight: 800; white-space: nowrap; color: #b4c2e6; background: rgba(18, 28, 56, .84); border: 1px solid rgba(159, 176, 216, .45); }
@@ -616,7 +623,7 @@ body .lc-root {
 @media (max-width: 620px) {
   .controls { --act-w: 128px; --act-h: 56px; --sweep-w: 184px; --sweep-h: 76px; --act-b: calc(var(--safe-b) + 8px); padding-right: var(--act-r); grid-template-columns: minmax(0, 1fr) var(--act-w); grid-template-rows: auto 56px; }
   .ctl-row { align-self: center; }
-  .controls:not(.live) .phase-bar { bottom: calc(100% + 54px); }
+  .controls:not(.live) .phase-bar { bottom: calc(100% + 82px); }
   .controls .ctl-right .throw-btn { font-size: 20px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {

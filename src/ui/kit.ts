@@ -279,13 +279,14 @@ export function PowerGauge(o: { label: string; marker?: number; onChange: (v: nu
   const fill = h('div', { class: 'gauge-fill' })
   const knob = h('div', { class: 'gauge-knob' })
   const marker = o.marker !== undefined ? h('div', { class: 'gauge-marker', style: { left: `${o.marker * 100}%` } }, h('span', { text: '◂ 圓心力道'.slice(0, 0) })) : null
-  const bar = h('div', { class: 'gauge-bar' }, fill, marker, knob)
   const out = h('span', { class: 'gauge-val' })
-  const root = h('div', { class: 'gauge', id, attrs: { role: 'slider', tabindex: 0, 'aria-label': o.label, 'aria-valuemin': 0, 'aria-valuemax': 100 } }, h('span', { class: 'gauge-tag', text: o.label }), bar, out)
+  const bar = h('div', { class: 'gauge-bar' }, fill, marker, knob, out)
+  const root = h('div', { class: 'gauge', id, attrs: { role: 'slider', tabindex: 0, 'aria-label': o.label, 'aria-valuemin': 0, 'aria-valuemax': 100 } }, h('span', { class: 'gauge-tag', text: o.label }), bar)
   const apply = () => {
     fill.style.width = `${value * 100}%`
     knob.style.left = `${value * 100}%`
     out.textContent = `${Math.round(value * 100)}%`
+    out.style.left = `clamp(24px, ${value * 100}%, calc(100% - 24px))`
     root.setAttribute('aria-valuenow', String(Math.round(value * 100)))
   }
   const set = (v: number, notify = true) => {
