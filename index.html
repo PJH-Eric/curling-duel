@@ -18,5 +18,12 @@
   <script type="module" src="/src/main.ts"></script>
   <script defer src="%BASE_URL%locales/result-share.js"></script>
   <script defer src="%BASE_URL%result-share.js"></script>
+  <script>
+    if (location.hostname === 'pjh-eric.github.io') {
+      const gameMenuAds = document.createElement('script');
+      gameMenuAds.src = '/game-menu-ads.js';
+      document.head.appendChild(gameMenuAds);
+    }
+  </script>
 </body>
 </html>
