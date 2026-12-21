@@ -657,3 +657,9 @@ body .lc-root {
   .topbar > .ping { display: none; }
   .net-info { display: flex; }
 }
+
+/* compact menu */
+@media (min-width: 740px) and (orientation: landscape) and (min-height: 500px) and (max-width: 980px) {
+  .hero { grid-template-columns: minmax(360px, 1fr) 1fr; gap: 18px; }
+  .hero-art { display: block; min-height: 200px; align-self: center; }
+}
