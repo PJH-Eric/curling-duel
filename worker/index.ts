@@ -50,7 +50,11 @@ export default {
       cors.set('Access-Control-Expose-Headers', 'x-do-rtt-ms, x-edge-colo')
     }
 
-    if (url.pathname === '/health' || url.pathname === RESERVATIONS) {
+    if (url.pathname === '/health') {
+      // Edge health: forwarding would wake the lobby DO and burn duration.
+      return Response.json({ ok: true, service: 'curling-duel' }, { headers: cors })
+    }
+    if (url.pathname === RESERVATIONS) {
       if (url.pathname === RESERVATIONS) {
         if (!originOk(origin)) return new Response('Forbidden origin', { status: 403 })
         if (req.method === 'GET') return Response.json({ roomRouting: true }, { headers: cors })
@@ -99,6 +103,8 @@ export class GameHub extends DurableObject<Env> {
   private leaseTimer?: ReturnType<typeof setInterval>
   private lastSummary = ''
   private publication = Promise.resolve()
+  private activity = new Map<Session, number>()
+  private idleTimer?: ReturnType<typeof setInterval>
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
@@ -177,6 +183,7 @@ export class GameHub extends DurableObject<Env> {
     server.accept()
     const session = this.gateway.open({
       send: (message: ServerMsg) => {
+        if ((message as { t?: string }).t !== 'pong') this.activity.set(session, Date.now())
         if (server.readyState === WebSocket.OPEN) server.send(JSON.stringify(message))
       },
       close: () => {
@@ -184,10 +191,25 @@ export class GameHub extends DurableObject<Env> {
       },
     })
     if (this.code && req.headers.get(CREATE_HEADER) === '1') this.canCreate.add(session)
+    this.activity.set(session, Date.now())
+    this.idleTimer ??= setInterval(() => {
+      // Held-open sockets keep the DO billing duration; close 10 min idle.
+      const cutoff = Date.now() - 10 * 60 * 1000
+      for (const [s, at] of this.activity) if (at <= cutoff) s.conn.close()
+      if (!this.activity.size && this.idleTimer !== undefined) {
+        clearInterval(this.idleTimer)
+        this.idleTimer = undefined
+      }
+    }, 60_000)
     server.addEventListener('message', (event: MessageEvent) => {
-      if (typeof event.data === 'string') this.gateway.message(session, event.data)
+      if (typeof event.data === 'string') {
+        let t: string | undefined
+        try { t = JSON.parse(event.data).t } catch { /* real traffic */ }
+        if (t !== 'ping' && t !== 'pong' && t !== 'heartbeat') this.activity.set(session, Date.now())
+        this.gateway.message(session, event.data)
+      }
     })
-    const gone = () => this.gateway.close(session)
+    const gone = () => { this.activity.delete(session); this.gateway.close(session) }
     server.addEventListener('close', gone)
     server.addEventListener('error', gone)
     return new Response(null, { status: 101, webSocket: client })
