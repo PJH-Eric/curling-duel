@@ -3,7 +3,7 @@ import { LocalBackend } from './game/backend'
 import { mountGame } from './screens/game'
 import { getSettings, loadSettings, onSettings } from './game/settings'
 import { audio } from './audio/engine'
-import { getLang, onLangChange, t } from './i18n'
+import { onLangChange, t } from './i18n'
 import { homeScreen, howtoScreen, missionsScreen, recordsScreen, setupScreen, type MenuNav } from './screens/menu'
 import { openSettings } from './screens/settings'
 import type { GameKind, GameSetup } from './core/game'
@@ -282,8 +282,13 @@ async function handleInviteUrl(code: string, token: string): Promise<void> {
 void defaultRoomConfig
 initAnalytics()
 
+function updateMetadata() {
+  document.title = t('meta.title')
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.desc'))
+}
+updateMetadata()
 onLangChange(() => {
-  document.title = getLang() === 'en' ? t('app.title') : `${t('app.title')} Ice Duel`
+  updateMetadata()
   rerender?.()
 })
 onSettings(() => undefined)

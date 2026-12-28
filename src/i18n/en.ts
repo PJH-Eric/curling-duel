@@ -1,6 +1,8 @@
 import type { Dict } from './zh-TW'
 
 export const en: Dict = {
+  'meta.title': 'Ice Duel | Free 3D Curling Game and Online Matches',
+  'meta.desc': 'Aim for the centre, set your power and sweep to guide the stone. Learn curling in solo missions, face three computer difficulties or challenge a friend online for free.',
   'app.title': 'Ice Duel',
   'app.subtitle': 'Turn-based 3D Curling',
   'app.tagline': 'Aim, set the weight, sweep the stone into the house. Turn-based curling where lag never changes the result.',

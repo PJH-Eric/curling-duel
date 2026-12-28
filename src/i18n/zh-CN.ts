@@ -1,6 +1,8 @@
 import type { Dict } from './zh-TW'
 
 export const zhCN: Dict = {
+  'meta.title': '冰壶对决｜免费在线 3D 冰壶游戏・双人对战与单人任务',
+  'meta.desc': '瞄准圆心、调整力道，投壶后刷冰控制滑行距离。免费在线玩 3D 冰壶，从单人任务开始，挑战 3 种电脑难度，或邀好友双人对战。除了标准冰壶，还能玩九宫连线和冰洞挑战。',
   'app.title': '冰壶对决',
   'app.subtitle': '回合制 3D 冰壶',
   'app.tagline': '选目标、调力道、刷冰把壶送进圆心。网络延迟不影响胜负的回合制冰壶。',
